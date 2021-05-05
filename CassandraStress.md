@@ -1,4 +1,3 @@
-`
 # Getting started with CassandraStress
 
 CassandraStress is a Python wrapper around the cassandra-stress tool. You just need to pass

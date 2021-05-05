@@ -23,7 +23,8 @@ cluster_string = ",".join(cluster_private_ips)
 
 iteration = Iteration("dummy-benchmark")
 
-cassandra = Cassandra(env['cluster_public_ips'], env['cluster_private_ips'], props, cassandra_version="4.0-beta4")
+cassandra = Cassandra(env['cluster_public_ips'], env['cluster_private_ips'], 
+    props, cassandra_version="4.0-beta4")
 cassandra.install()
 cassandra.start()
 

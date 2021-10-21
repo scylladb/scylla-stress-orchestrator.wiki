@@ -9,8 +9,8 @@ creates a test directory, where you can configure the cluster
 resources by editing a Terraform variable.tf file with the datacenter,
 usernames, number of cluster members and loaders. 
 
-provision-terraform command create all of the resources, including 
-Promethues/Grafana and the loaders. 
+provision_terraform command create all of the resources, including 
+Promethues/Grafana and the loader generators.
 
 Next, you can customize multiple benchmark files, check the example.
 No need to provision again every time, just run the benchmark.

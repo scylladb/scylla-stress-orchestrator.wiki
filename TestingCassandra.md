@@ -10,10 +10,10 @@ import os
 
 sys.path.insert(1, f"{os.environ['SSO']}/src/")
 
-from sso import common
-from sso.cs import CassandraStress
-from sso.cassandra import Cassandra
-from sso.common import Iteration
+from scyllaso import common
+from scyllaso.cs import CassandraStress
+from scyllaso.cassandra import Cassandra
+from scyllaso.common import Iteration
 
 props = common.load_yaml('properties.yml')
 env = common.load_yaml('environment.yml')

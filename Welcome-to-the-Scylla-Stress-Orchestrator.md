@@ -5,7 +5,9 @@ provisioning the environments using Terraform and has integration for cassandra-
 
 The idea behind the Scylla Stress Orchestrator is to create a set of high level Python3 building blocks which make it 
 easy to create simple and complex benchmarks.
-How to install
+
+
+## Installation
 
 Ubuntu prerequisites:
 
@@ -15,9 +17,20 @@ Ubuntu prerequisites:
     sudo apt-get -y install pip
     sudo apt-get -y install openssh-client
 
-Installation of Scylla Stress Orchestrator
+Scylla Stress Orchestrator can be installed using pip:
 
     pip install scyllaso
+
+To verify if Scylla Stress Orchestrator is correctly installed, type the following command:
+
+    generate_benchmark --help
+
+And you should see help of the generate_benchmark command.
+
+Another part that needs 
+
+    export AWS_ACCESS_KEY_ID=<ID>
+    export AWS_SECRET_ACCESS_KEY=<SECRET_KEY>
 
 ## How to generate a benchmark
 
@@ -42,15 +55,13 @@ To see which other templates are available, run:
 To change the settings for the EC2 environment, have a look at the ‘ec2-scylla/variables.tf’ file. You can change for 
 example the number and type of load generator instances and scylla cluster nodes. 
 
-By default there is:
-- a single cluster node of type i3.2xlarge 
+By default, there is:
+- 1 cluster node of type i3.2xlarge 
 - 2 load generators of  c5.4xlarge
 - 1 prometheus instance of type c5.xlarge (no powerful instance is needed).
 
-ScyllaDB is designed to work well with the i3 and i3en family of instances.
-
-For a good overview of the different flavors of ec2 instances, please check the following page: 
-https://instances.vantage.sh
+ScyllaDB is designed to work well with the i3 and i3en family of instances. For a good overview of the different 
+flavors of ec2 instances, please check the following page: https://instances.vantage.sh
 
 You can also play with different flavors and versions of Scylla by modifying the scylla_ami variable in the 
 ‘ec2-scylla/variables.tf’ 
@@ -62,7 +73,7 @@ following command
 
     provision_terraform
 
-After a few minutes, you should get a listing of the created ec2 instances.
+After a few minutes, you should get a listing of the created EC2 instances.
                                                                                                                                   
     09:32:43 INFO  Outputs:                                                                                                                           
     09:32:43 INFO                                                                                                                                  
@@ -84,9 +95,13 @@ After a few minutes, you should get a listing of the created ec2 instances.
     09:32:43 INFO    "3.21.230.136",
     09:32:43 INFO  ]
 
+You can directly connect to these nodes using ssh, e.g.: 
+
+    ssh -i key centos@18.220.180.108
+
 ## Running a cassandra-stress benchmark
 
-To run a cassandra-stress throughput benchmark, execute
+To run a cassandra-stress throughput benchmark, execute the following command:
 
     ./cassandra-stress.sh
 
@@ -104,6 +119,7 @@ mind that in cassandra-stress, asynchronous requests are not supported and if yo
 need 200 concurrent threads. Scylla-bench doesn’t suffer from this problem because it makes use of coroutines.
 
 ## Analyzing the results
+
 The results of the benchmarks can be found in ‘trials/dummy-benchmark’. For each run of the benchmark a new director 
 is created using the start data of the benchmark e.g.
 
@@ -113,7 +129,7 @@ In this directory you can find many files. The one that is most important is cal
 contains the merged data from the different load generators where the measurements during the warmup period have been 
 removed.
 
-When we open, we see the following
+When we open the summary file, we'll see something like this:
 
     insert-st.TotalCount=73138932
     insert-st.Period(ms)=609055
@@ -136,6 +152,7 @@ percentiles, but this is not sound. To correctly determine the percentiles, the 
 generators need to be merged and then the percentiles need to be determined. Luckily that is already done for you.
 
 ## Analyzing the Scylla Monitoring data
+
 By default, at the end of the benchmark, all the data collected by Prometheus is downloaded in the directory 
 of our benchmark.
 

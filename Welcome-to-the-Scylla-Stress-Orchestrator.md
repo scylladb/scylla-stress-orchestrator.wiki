@@ -7,7 +7,17 @@ The idea behind the Scylla Stress Orchestrator is to create a set of high level 
 easy to create simple and complex benchmarks.
 How to install
 
-    pi install scyllaso
+Ubuntu prerequisites:
+
+    sudo apt-get -y update
+    sudo apt-get -y install python3
+    sudo apt-get -y install python-is-python3
+    sudo apt-get -y install pip
+    sudo apt-get -y install openssh-client
+
+Installation of Scylla Stress Orchestrator
+
+    pip install scyllaso
 
 ## How to generate a benchmark
 
@@ -33,9 +43,9 @@ To change the settings for the EC2 environment, have a look at the ‘ec2-scylla
 example the number and type of load generator instances and scylla cluster nodes. 
 
 By default there is:
-a single cluster node of type i3.2xlarge 
-2 load generators of  c5.4xlarge
-1 prometheus instance of type c5.xlarge (no powerful instance is needed).
+- a single cluster node of type i3.2xlarge 
+- 2 load generators of  c5.4xlarge
+- 1 prometheus instance of type c5.xlarge (no powerful instance is needed).
 
 ScyllaDB is designed to work well with the i3 and i3en family of instances.
 
@@ -55,7 +65,8 @@ following command
 After a few minutes, you should get a listing of the created ec2 instances.
                                                                                                                                   
     09:32:43 INFO  Outputs:                                                                                                                           
-    09:32:43 INFO                                                                                                                                  09:32:43 INFO  cluster_private_ips = [
+    09:32:43 INFO                                                                                                                                  
+    09:32:43 INFO  cluster_private_ips = [
     09:32:43 INFO    "172.31.16.47",
     09:32:43 INFO  ]
     09:32:43 INFO  cluster_public_ips = [
@@ -75,19 +86,19 @@ After a few minutes, you should get a listing of the created ec2 instances.
 
 ## Running a cassandra-stress benchmark
 
-To run a benchmark, execute
+To run a cassandra-stress throughput benchmark, execute
 
     ./cassandra-stress.sh
 
 The first time this test runs, it will install cassandra-stress on the load generators and will take a bit of extra time.
 
-This will run a throughput benchmark for 12 minutes including 2 minutes of warmup. It will insert 10M entries.
+It will insert 10M entries. And then will run a throughput benchmark for 12 minutes including 2 minutes of warmup. 
 
-Concurrency
+TBD:Concurrency
 
     rate = f'threads=200'
 
-When using more powerful instances, make sure you increase the concurrency. Otherwise the throughput will be limited. 
+When using more powerful instances, make sure you increase the concurrency. Otherwise, the throughput will be limited. 
 There are no hard rules, so just keep increasing concurrency until you don’t get any increase in throughput. Keep in 
 mind that in cassandra-stress, asynchronous requests are not supported and if you need 200 concurrent requests, you 
 need 200 concurrent threads. Scylla-bench doesn’t suffer from this problem because it makes use of coroutines.
@@ -124,10 +135,16 @@ A typical error in benchmarks when multiple load generators are involved, is tha
 percentiles, but this is not sound. To correctly determine the percentiles, the latency distributions of the load 
 generators need to be merged and then the percentiles need to be determined. Luckily that is already done for you.
 
-## Analyzing Prometheus results
-By default at the end of the benchmark, all the data collected by Prometheus is downloaded in the directory of our benchmark.
+## Analyzing the Scylla Monitoring data
+By default, at the end of the benchmark, all the data collected by Prometheus is downloaded in the directory 
+of our benchmark.
 
-To show prometheus:
+To show the collected data, first we need to make sure that Docker is installed. On Ubuntu based systems this
+can be done using
+
+    sudo install -y docker.io
+
+To start Scylla Monitoring:
 
     scylla_monitoring_start trials/dummy-benchmark/latest/data/
 
@@ -146,7 +163,7 @@ To terminate enter the following command:
 
 ## Running a cassandra-stress latency test
 
-By default a throughput test is run. Which means that the load generators will not send requests with a fixed rate, 
+By default, a throughput test is run. Which means that the load generators will not send requests with a fixed rate, 
 but as soon as a request completes, the next request is send.
 
 But in a lot of cases you want to know what kind of latency you get for a fixed rate of request. This is called a 
@@ -169,8 +186,8 @@ After you are done with running benchmarks, execute the following command to des
 This includes the EC2 instances, but also the keypair, security groups etc. After the command has completed successfully,
 you should see something like this:
 
-    09:52:19 INFO  Destroy complete! Resources: 10 destroyed.                                                                                          
-    09:52:19 INFO 
+    09:52:19 INFO  Destroy complete! Resources: 10 destroyed.                                                                                        
+    09:52:19 INFO
 
 If you forget to run this command, you could run into a nice bill! In the cloud you don’t pay for what you use, 
 but you pay for what you don’t shut down.

@@ -157,7 +157,9 @@ section containing '#Workload configuration' and you will see something like thi
     # 25% writes and 75% reads.
     # ops = "ops(write=1,read=3)"
 
-To use a different workloads, comment out the inappropriate line and uncomment the appropriate line.
+To use a different workload, comment out the inappropriate line and uncomment the appropriate line.
+
+For more information about how to configure cassandra-stress, check the following [page](https://docs.scylladb.com/operating-scylla/admin-tools/cassandra-stress/).
 
 ## Analyzing the results
 

@@ -1,11 +1,12 @@
 # What is Scylla Stress Orchestrator
 
-The scylla stress orchestrator is a tool that simplifies running benchmarks for Scylla and Cassandra. It takes care of 
-provisioning the environments using Terraform and has integration for cassandra-stress and scylla-bench.
+The Scylla Stress Orchestrator is a tool that simplifies running benchmarks for Scylla and Cassandra. It takes care of 
+provisioning the environments using Terraform. And has integration for benchmark tools like cassandra-stress and 
+scylla-bench.
 
 The idea behind the Scylla Stress Orchestrator is to create a set of high level Python3 building blocks which make it 
-easy to create simple and complex benchmarks.
-
+easy to create simple and complex benchmarks. By default, some example scripts are provided when generating a benchmark,
+but this is useful mostly as a starting point.
 
 ## Installation
 
@@ -17,7 +18,7 @@ Ubuntu prerequisites:
     sudo apt-get -y install pip
     sudo apt-get -y install openssh-client
 
-Scylla Stress Orchestrator can be installed using pip:
+Scylla Stress Orchestrator can be installed using `pip`:
 
     pip install scyllaso
 
@@ -25,22 +26,27 @@ To verify if Scylla Stress Orchestrator is correctly installed, type the followi
 
     generate_benchmark --help
 
-And you should see help of the generate_benchmark command.
+And you should see help of the `generate_benchmark` command.
 
-Another part that needs 
+Add the following to `~/.bashrc`
 
     export AWS_ACCESS_KEY_ID=<ID>
     export AWS_SECRET_ACCESS_KEY=<SECRET_KEY>
 
-## How to generate a benchmark
+## Generate a benchmark
 
-The Scylla Stress Orchestrator has a tool to generate a benchmark from set of built-in templates. 
+The Scylla Stress Orchestrator has a tool to generate a benchmark from set of built-in templates. To generate a 
+benchmark with name `mybenchmark`, execute the following command:
 
     generate_benchmark mybenchmark
 
-After this command has been executed, a new directory called ‘mybenchmark’ is created. This contains everything you 
-need to run the benchmark including the logic to provision and unprovision the EC2 resources like security groups, 
-key pairs, the instances of the load generators, ScyllaDB and Prometheus.
+After this command has been executed, a new directory called `mybenchmark` is created. The nex step is:  
+
+    cd mybenchmark
+
+The 'mybenchmark' directory contains everything you  need to run the benchmark including the logic to provision and
+unprovision the EC2 resources  like security groups, key pairs, the instances of the load generators, ScyllaDB 
+and Prometheus. 
 
 Part of the generated files is a public/private keypair which is used to provide access to the created instances.
 
@@ -50,26 +56,40 @@ To see which other templates are available, run:
     default
     cassandra4-scylla-comparison
 
+If you want to use the `cassandra4-scylla-comparison` as template, execute the following command:
+
+    generate_benchmark --template cassandra4-scylla-comparison mybenchmark
+
+We'll use the default template for now.
+
 ## Changing the settings
 
-To change the settings for the EC2 environment, have a look at the ‘ec2-scylla/variables.tf’ file. You can change for 
+To change the settings for the EC2 environment, have a look at the `ec2-scylla/variables.tf` file. You can change for 
 example the number and type of load generator instances and scylla cluster nodes. 
 
-By default, there is:
+By default, there are:
 - 1 cluster node of type i3.2xlarge 
 - 2 load generators of  c5.4xlarge
 - 1 prometheus instance of type c5.xlarge (no powerful instance is needed).
 
-ScyllaDB is designed to work well with the i3 and i3en family of instances. For a good overview of the different 
-flavors of ec2 instances, please check the following page: https://instances.vantage.sh
+ScyllaDB is designed to work well with the i3 and i3en family of instances. For an overview of the different 
+flavors of EC2 instances, please check the following page: https://instances.vantage.sh
 
 You can also play with different flavors and versions of Scylla by modifying the scylla_ami variable in the 
-‘ec2-scylla/variables.tf’ 
+`ec2-scylla/variables.tf` 
+
+### Modifying the schema
+
+The `cassandra-stress.py` uses the `stress_profile.yaml` as the schema. By default, a replication factor of
+1 is used, but if you have a cluster of machine, you need to increase this number. Typically, a replication factor of 
+3 or higher is used depending on your requirements.
+
+The default schema is a simple key/value with a value of 1024 bytes. 
 
 ## Creating the environment
 
 After you have changed the Terraform settings, it is time to provision the resources. This can be done using the 
-following command
+following command:
 
     provision_terraform
 
@@ -95,19 +115,27 @@ After a few minutes, you should get a listing of the created EC2 instances.
     09:32:43 INFO    "3.21.230.136",
     09:32:43 INFO  ]
 
-You can directly connect to these nodes using ssh, e.g.: 
+You can directly connect to these machines using ssh, e.g.: 
 
     ssh -i key centos@18.220.180.108
+    ssh -i key ubuntu@3.144.228.119
+
+And you can keep track of what happens in the cluster by accessing Prometheus in your browser. In this case you open
+`3.21.230.136:3000` in your browser.
 
 ## Running a cassandra-stress benchmark
 
 To run a cassandra-stress throughput benchmark, execute the following command:
 
-    ./cassandra-stress.sh
+    ./cassandra-stress.py
 
 The first time this test runs, it will install cassandra-stress on the load generators and will take a bit of extra time.
 
-It will insert 10M entries. And then will run a throughput benchmark for 12 minutes including 2 minutes of warmup. 
+First it will insert 10M entries. And then will run a throughput benchmark for 12 minutes including 2 minutes of warmup. 
+
+When many items need to be inserted, it is best to split the cassandra-stress.py script on 2 parts. In the first 
+part you do the insertion of the data and in the second part you do the actual benchmark. This way you don't need
+to fill up the cluster for every run.
 
 TBD:Concurrency
 
@@ -116,7 +144,9 @@ TBD:Concurrency
 When using more powerful instances, make sure you increase the concurrency. Otherwise, the throughput will be limited. 
 There are no hard rules, so just keep increasing concurrency until you don’t get any increase in throughput. Keep in 
 mind that in cassandra-stress, asynchronous requests are not supported and if you need 200 concurrent requests, you 
-need 200 concurrent threads. Scylla-bench doesn’t suffer from this problem because it makes use of coroutines.
+need 200 concurrent threads. Scylla-bench doesn't suffer from this problem because it makes use of goroutines.
+
+TBD: Changing read/write ratio
 
 ## Analyzing the results
 
@@ -154,7 +184,7 @@ generators need to be merged and then the percentiles need to be determined. Luc
 ## Analyzing the Scylla Monitoring data
 
 By default, at the end of the benchmark, all the data collected by Prometheus is downloaded in the directory 
-of our benchmark.
+of our benchmark. So you can analyze the Prometheus data after environment already has been destroyed.
 
 To show the collected data, first we need to make sure that Docker is installed. On Ubuntu based systems this
 can be done using
@@ -174,7 +204,7 @@ see something like this:
 
 Open http://localhost:3000 in your browser, and you can see collected Prometheus results in Grafana.
 
-To terminate enter the following command:
+To terminate Scylla Monitoring, enter the following command:
 
     scylla_monitoring_stop 
 
@@ -193,7 +223,13 @@ latency test. To convert the benchmark in a latency test, look up the following 
 
 Comment out the first line containing rate and uncomment the second line. This will convert the test into  latency test.
 
-todo: coordinated omission
+Coordinated omission is a problem in the benchmark methodology whereby the worst latencies are 
+omitted. As a consequence the latency distribution look a lot better than it actually is.
+Coordinated omission happens when requests are sent at a fixed rate and when some requests 
+take a lot longer than the interval between request. Both cassandra-stress and scylla-bench 
+do not suffer from this coordinated omission problem. When comparing the results with other 
+benchmark tools, verify that the these tools do not suffer from coordinated omission; otherwise 
+the comparison will not be fair.
 
 ## Destroying the environment
 After you are done with running benchmarks, execute the following command to destroy all the resources. 

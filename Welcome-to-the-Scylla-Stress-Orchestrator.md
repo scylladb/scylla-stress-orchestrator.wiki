@@ -146,7 +146,18 @@ There are no hard rules, so just keep increasing concurrency until you don’t g
 mind that in cassandra-stress, asynchronous requests are not supported and if you need 200 concurrent requests, you 
 need 200 concurrent threads. Scylla-bench doesn't suffer from this problem because it makes use of goroutines.
 
-TBD: Changing read/write ratio
+By default, the benchmark will execute 100% writes. To change the to 100% reads, look for the 
+section containing '#Workload configuration' and you will see something like this:
+
+    # Workload configuration
+    # 100% writes.
+    ops = "ops(write=1)" 
+    # 100% reads.
+    # ops = "ops(read=1)"
+    # 25% writes and 75% reads.
+    # ops = "ops(write=1,read=3)"
+
+To use a different workloads, comment out the inappropriate line and uncomment the appropriate line.
 
 ## Analyzing the results
 
@@ -236,11 +247,11 @@ After you are done with running benchmarks, execute the following command to des
 
     unprovision_terraform
 
-This includes the EC2 instances, but also the keypair, security groups etc. After the command has completed successfully,
+This includes the EC2 instances, the keypair, security groups etc. After the command has completed successfully,
 you should see something like this:
 
     09:52:19 INFO  Destroy complete! Resources: 10 destroyed.                                                                                        
     09:52:19 INFO
 
-If you forget to run this command, you could run into a nice bill! In the cloud you don’t pay for what you use, 
+If you forget to run this command, you could run into a large bill! In the cloud you don’t pay for what you use, 
 but you pay for what you don’t shut down.

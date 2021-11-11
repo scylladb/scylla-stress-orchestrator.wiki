@@ -55,6 +55,7 @@ To see which other templates are available, run:
     generate_benchmark --list
     default
     cassandra4-scylla-comparison
+    scylla-bench
 
 If you want to use the `cassandra4-scylla-comparison` as template, execute the following command:
 
@@ -123,19 +124,21 @@ You can directly connect to these machines using ssh, e.g.:
 And you can keep track of what happens in the cluster by accessing Prometheus in your browser. In this case you open
 `3.21.230.136:3000` in your browser.
 
+## Loading the data
+
+To load the data into the cluster, execute the following command:
+
+    ./load_data.py
+
 ## Running a cassandra-stress benchmark
 
-To run a cassandra-stress throughput benchmark, execute the following command:
+After the data is loaded into the cluster, a benchmark using cassandra-stress can be run using:
 
-    ./cassandra-stress.py
+    ./benchmark.py
 
 The first time this test runs, it will install cassandra-stress on the load generators and will take a bit of extra time.
 
-First it will insert 10M entries. And then will run a throughput benchmark for 12 minutes including 2 minutes of warmup. 
-
-When many items need to be inserted, it is best to split the cassandra-stress.py script on 2 parts. In the first 
-part you do the insertion of the data and in the second part you do the actual benchmark. This way you don't need
-to fill up the cluster for every run.
+First it will insert 10M entries. And then will run a throughput benchmark for 12 minutes including 2 minutes of warmup.
 
 TBD:Concurrency
 

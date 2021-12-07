@@ -6,7 +6,7 @@ flamegraphs.
 
 To install perf on the machines you want to profile, add the following snippit.
 ```python3
-from scyllasa.pef import Perf
+from scyllaso.perf import Perf
 
 ...
 
